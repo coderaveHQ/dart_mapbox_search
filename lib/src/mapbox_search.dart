@@ -1,46 +1,75 @@
-import 'package:dart_mapbox_search/src/mapbox_search_client.dart';
+import 'package:http/http.dart' as http;
 
-/// A class for holding the client that separates the clients for the Mapbox Search Box and Geocoding API
-class MapboxSearch {
-  /// Singleton instance of MapboxSearch
-  static MapboxSearch get instance {
-    // Ensure the instance is initialized before returning it
-    assert(_instance._initialized,
-        'You must initialize the MapboxSearch instance before calling MapboxSearch.instance.');
-    return _instance;
+import 'core/transport.dart';
+import 'resources/geocoding.dart';
+import 'resources/places.dart';
+import 'resources/search_box.dart';
+
+/// Current package version.
+const String dartMapboxSearchVersion = '2.0.0';
+
+/// Authenticated entry point for the Mapbox Search APIs.
+///
+/// One instance shares its HTTP connection pool, configuration, and access
+/// token across [searchBox], [geocoding], and [places]. Call [close] when the
+/// instance is no longer needed.
+final class MapboxSearch {
+  /// Creates a Mapbox Search SDK client.
+  ///
+  /// The default [baseUri] targets Mapbox directly. An injected [client]
+  /// remains caller-owned unless [closeClient] is `true`.
+  factory MapboxSearch({
+    required String accessToken,
+    http.Client? client,
+    Uri? baseUri,
+    Duration timeout = const Duration(seconds: 30),
+    Map<String, String> defaultHeaders = const <String, String>{},
+    bool closeClient = false,
+    String Function()? sessionTokenGenerator,
+  }) {
+    final MapboxTransport transport = MapboxTransport(
+      accessToken: accessToken,
+      client: client,
+      baseUri: baseUri,
+      timeout: timeout,
+      defaultHeaders: defaultHeaders,
+      closeClient: closeClient,
+    );
+    return MapboxSearch._(
+      transport,
+      sessionTokenGenerator: sessionTokenGenerator,
+    );
   }
 
-  /// Initialize the MapboxSearch instance with the access token
-  static MapboxSearch initialize({required String accessToken}) {
-    // Ensure the instance is not already initialized
-    assert(!_instance._initialized, 'This instance is already initialized.');
-    // Initialize the instance with the provided access token
-    _instance._init(accessToken: accessToken);
+  /// Creates all API resources around one shared [transport].
+  MapboxSearch._(this._transport, {String Function()? sessionTokenGenerator})
+    : searchBox = SearchBoxResource(
+        _transport,
+        sessionTokenGenerator: sessionTokenGenerator,
+      ),
+      geocoding = GeocodingResource(_transport),
+      places = PlacesResource(_transport);
 
-    return _instance;
-  }
+  /// Shared authenticated transport owned by this SDK client.
+  final MapboxTransport _transport;
 
-  /// Private constructor to prevent direct instantiation
-  MapboxSearch._();
+  /// Mapbox Search Box API v1 operations.
+  final SearchBoxResource searchBox;
 
-  /// Static singleton instance
-  static final MapboxSearch _instance = MapboxSearch._();
+  /// Mapbox Geocoding API v6 operations.
+  final GeocodingResource geocoding;
 
-  /// Flag to indicate if the instance has been initialized
-  bool _initialized = false;
+  /// Mapbox Places Details API v1 public-preview operations.
+  final PlacesResource places;
 
-  /// Client for interacting with Mapbox APIs
-  late MapboxSearchClient client;
+  /// Base URI used for every resource request.
+  Uri get baseUri => _transport.baseUri;
 
-  /// Dispose the instance, resetting the initialization flag
-  void dispose() {
-    _initialized = false;
-  }
+  /// Maximum duration allowed for each HTTP request and response read.
+  Duration get timeout => _transport.timeout;
 
-  /// Initialize the client with the access token
-  void _init({required String accessToken}) {
-    client = MapboxSearchClient(accessToken: accessToken);
-
-    _initialized = true;
-  }
+  /// Releases resources owned by this SDK client.
+  ///
+  /// Calling this method more than once is safe.
+  void close() => _transport.close();
 }

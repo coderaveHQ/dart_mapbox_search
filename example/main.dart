@@ -1,18 +1,38 @@
-import 'package:dart_mapbox_search/src/mapbox_search.dart';
-import 'package:dart_mapbox_search/src/mapbox_search_client.dart';
-import 'package:dart_mapbox_search/src/models/search/suggest/mapbox_search_suggest_response.dart';
-import 'package:dart_mapbox_search/src/utils/mapbox_search_result.dart';
+import 'dart:io';
 
-late final MapboxSearchClient mapboxSearch;
+import 'package:dart_mapbox_search/dart_mapbox_search.dart';
 
-void main() async {
-  final MapboxSearch result = MapboxSearch.initialize(accessToken: '...');
-  mapboxSearch = result.client;
+/// Runs a one-off Search Box query using `MAPBOX_ACCESS_TOKEN`.
+Future<void> main() async {
+  final String? accessToken = Platform.environment['MAPBOX_ACCESS_TOKEN'];
+  if (accessToken == null || accessToken.isEmpty) {
+    stderr.writeln('Set MAPBOX_ACCESS_TOKEN before running this example.');
+    exitCode = 64;
+    return;
+  }
 
-  final MapboxSearchResult<MapboxSearchSuggestResponse> response =
-      await mapboxSearch.search.suggest('scial Headquarter');
-  response.fold(
-      onSuccess: (MapboxSearchSuggestResponse data) => print('Data found!'),
-      onFailure: (int statusCode, String? message, String? error) =>
-          print('Error occured.'));
+  final MapboxSearch mapbox = MapboxSearch(accessToken: accessToken);
+  try {
+    final MapboxResponse<SearchBoxFeatureCollection> response = await mapbox
+        .searchBox
+        .forward(
+          'coffee',
+          options: SearchBoxForwardOptions(
+            proximity: MapboxCoordinateProximity(
+              MapboxPoint(longitude: 13.405, latitude: 52.52),
+            ),
+            limit: 5,
+          ),
+        );
+    for (final SearchBoxFeature feature in response.data.features) {
+      stdout.writeln('${feature.properties.name}: ${feature.geometry.point}');
+    }
+  } on MapboxApiException catch (error) {
+    stderr.writeln(
+      'Mapbox rejected the request: ${error.message} '
+      '(request ${error.requestId ?? 'unknown'}).',
+    );
+  } finally {
+    mapbox.close();
+  }
 }
