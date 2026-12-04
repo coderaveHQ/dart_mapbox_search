@@ -11,7 +11,7 @@
   <a href="https://pub.dev/packages/dart_mapbox_search/score"><img alt="Pub points" src="https://img.shields.io/pub/points/dart_mapbox_search?style=flat-square&amp;logo=dart&amp;logoColor=white"></a>
   <a href="https://pub.dev/packages/dart_mapbox_search/score"><img alt="Pub likes" src="https://img.shields.io/pub/likes/dart_mapbox_search?style=flat-square&amp;logo=dart&amp;logoColor=white"></a>
   <a href="https://pub.dev/packages/dart_mapbox_search"><img alt="Monthly Pub downloads" src="https://img.shields.io/pub/dm/dart_mapbox_search?style=flat-square&amp;logo=dart&amp;logoColor=white"></a>
-  <a href="https://dart.dev/"><img alt="Dart SDK constraint" src="https://img.shields.io/badge/Dart-%5E3.8.0-0175C2?style=flat-square&amp;logo=dart&amp;logoColor=white"></a>
+  <a href="https://dart.dev/"><img alt="Dart SDK constraint" src="https://img.shields.io/badge/Dart-%5E3.14.2-0175C2?style=flat-square&amp;logo=dart&amp;logoColor=white"></a>
   <a href="https://github.com/coderaveHQ/dart_mapbox_search/blob/main/LICENSE"><img alt="License" src="https://img.shields.io/github/license/coderaveHQ/dart_mapbox_search?style=flat-square"></a>
 </p>
 
@@ -40,19 +40,17 @@ Developed with 💙 and maintained by [coderave](https://coderave.dev)
 
 ## Important notes
 
-- **2.0.0 is an intentional breaking redesign.** The global initializer,
-  `MapboxSearchClient`, nested legacy clients, `MapboxSearchResult`, and old
-  response hierarchy were removed. See the
+- **Upgrading from an earlier release?** For the Dart SDK requirement in 3.0
+  and the client API changes introduced in 2.0, see the
   [migration guide](https://github.com/coderaveHQ/dart_mapbox_search/blob/main/MIGRATION.md).
-- **Mapbox storage rules differ by API.** Search Box and Places Details results
-  are temporary-use data. Geocoding results are temporary unless the request
-  uses `permanent: true` and the Mapbox account is eligible for permanent
-  geocoding. Confirm the current Mapbox terms before persisting any result.
+- **Mapbox storage rules differ by API.** Search Box and Places Details return
+  data for temporary use by default. Storing Places Details results requires a
+  separate agreement with Mapbox. For permanent Geocoding results, use
+  `permanent: true` with an eligible account.
 - **Places Details v1 and Geocoding entrances are public previews.** Their
   upstream contracts can change before general availability.
 - **Protect tokens appropriately.** Never distribute a secret Mapbox token.
   Restrict public tokens to the minimum scopes and allowed origins or URLs.
-  Places Details requests require a token with the `places:read` scope.
 - This package covers Mapbox search, geocoding, and place details. Routing,
   Matrix, Directions, Navigation, Maps, and Tiles APIs are outside its scope.
 
@@ -62,6 +60,7 @@ Developed with 💙 and maintained by [coderave](https://coderave.dev)
 | --- | --- | --- | --- |
 | Search Box v1 | Interactive suggest and retrieve sessions | Stable | [Session](example/search_box_session.dart) |
 | Search Box v1 | One-off forward search and current POI filters | Stable | [Forward](example/search_box_forward.dart) |
+| Search Box v1 | Natural-language queries via forward search | Public preview | [Forward](example/search_box_forward.dart) |
 | Search Box v1 | Category catalog and category browsing | Stable | [Categories](example/search_box_categories.dart) |
 | Search Box v1 | Reverse search | Stable | [Reverse](example/search_box_reverse.dart) |
 | Search Box v1 | Search along route, including long-route POST | Stable | [Route](example/search_box_route.dart) |
@@ -80,7 +79,7 @@ Developed with 💙 and maintained by [coderave](https://coderave.dev)
 dart pub add dart_mapbox_search
 ```
 
-The package requires Dart 3.8 or newer.
+Version 3.0 requires Dart `^3.14.2`. Version 2.0.0 supports Dart `^3.8.0`.
 
 ## Quick start
 
@@ -161,8 +160,9 @@ Access tokens are redacted in URIs stored in transport exceptions. See
 Use one `SearchBoxSession` per active user search. It generates a UUIDv4,
 reuses it for each `suggest` call and the matching `retrieve`, then rotates the
 token after a successful retrieval. `reset()` abandons the current local
-session and rotates immediately. A retrieval without a successful suggestion
-fails locally.
+session and rotates immediately. Await retrieval before sending another request
+on the same session, or call `reset()` to begin a new search while retrieval is
+pending. Pending requests complete against the token they started with.
 
 Mapbox ends a Search Box session after retrieval, 50 suggestions, or 180
 seconds, whichever occurs first. Do not share a token between concurrent user
@@ -197,6 +197,16 @@ the selected `mapboxId` and the same session token to obtain geometry.
 `forward`, `category`, and `reverse` are one-off operations and do not use a
 session token. Category IDs are runtime data; use `listCategories` instead of
 hard-coding display names where practical.
+
+For a complete natural-language query, call
+`mapbox.searchBox.forward('cafes with Wi-Fi in Berlin')`. Mapbox interprets
+amenities, locations, and opening hours automatically on this endpoint.
+[Mapbox natural-language queries](https://www.mapbox.com/blog/introducing-natural-language-queries-in-the-mapbox-search-box-api)
+
+To bias results separately, pass a city or neighborhood in `MapboxNear.text`,
+or coordinates in `MapboxNear.coordinates`. Mapbox ignores a `near` value
+that appears to name a POI or landmark.
+[Search Box parameters](https://docs.mapbox.com/api/search/search-box/#get-search-results)
 
 Long encoded routes can exceed safe URL lengths. Set
 `MapboxRoute.delivery` to `MapboxRouteDelivery.body` for `forward` or
@@ -234,8 +244,8 @@ Batch-level `permanent` applies to every query in that request.
 Places Details enriches POI Mapbox IDs with typed address, category, score,
 coordinate, routable point, building, photo, telemetry, and category-specific
 attribute data. Category-specific attributes remain available as immutable raw
-JSON. The preview endpoint requires `places:read` and does not permit permanent
-result storage.
+JSON. Both single and batch requests require a valid Mapbox access token.
+[Places API reference](https://docs.mapbox.com/api/search/places/)
 
 ### Transport and observability
 

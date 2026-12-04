@@ -23,10 +23,10 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> browseCategory(
         MapboxPoint(longitude: -73.9857, latitude: 40.7484),
       ),
       countries: <String>['US'],
-      types: <SearchBoxFeatureType>[SearchBoxFeatureType.poi],
+      types: [.poi],
       poiCategoryExclusions: <String>['hotel'],
       showClosedPois: false,
-      excludeFields: <MapboxExcludedField>[MapboxExcludedField.reviews],
+      excludeFields: [.reviews],
     ),
   );
 }

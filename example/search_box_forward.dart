@@ -22,29 +22,26 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> searchWithFilters(
       ),
       radius: 0.2,
       countries: <String>['DE'],
-      types: <SearchBoxFeatureType>[SearchBoxFeatureType.poi],
+      types: [.poi],
       poiCategories: <String>['cafe', 'vegan_restaurant'],
       poiCategoryExclusions: <String>['bar'],
       showClosedPois: false,
       openNow: true,
       minimumRating: 4,
-      priceLevels: <MapboxPriceLevel>[
-        MapboxPriceLevel.one,
-        MapboxPriceLevel.two,
-      ],
-      excludeFields: <MapboxExcludedField>[MapboxExcludedField.reviews],
-      rankStrategy: MapboxRankStrategy.relevance,
+      priceLevels: [.one, .two],
+      excludeFields: [.reviews],
+      rankStrategy: .relevance,
       autoComplete: true,
     ),
   );
 }
 
-/// Performs a forward search biased by a free-text place description.
+/// Combines a natural-language amenity query with a neighborhood bias.
 Future<MapboxResponse<SearchBoxFeatureCollection>> searchNearDescription(
   MapboxSearch mapbox,
 ) {
   return mapbox.searchBox.forward(
-    'vegan cafe',
+    'cafes with Wi-Fi and outdoor seating',
     options: SearchBoxForwardOptions(
       near: MapboxNear.text('Mitte, Berlin'),
       limit: 5,

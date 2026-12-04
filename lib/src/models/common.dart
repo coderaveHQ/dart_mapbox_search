@@ -126,7 +126,9 @@ final class MapboxCoordinateProximity extends MapboxProximity {
 
 /// A free-text or coordinate `near` bias for Search Box requests.
 final class MapboxNear {
-  /// Creates a validated raw `near` value.
+  /// Biases results toward a named location such as a city or neighborhood.
+  ///
+  /// Mapbox ignores values that appear to name a POI or landmark.
   MapboxNear.text(String text) : value = text.trim() {
     if (value.isEmpty) {
       throw ArgumentError.value(text, 'text', 'must not be empty');
@@ -144,17 +146,15 @@ final class MapboxNear {
 }
 
 /// Precision used by an encoded search-along-route polyline.
-enum MapboxRouteGeometry {
+enum MapboxRouteGeometry(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Google polyline encoding with five decimal places.
   polyline('polyline'),
 
   /// Google polyline encoding with six decimal places.
-  polyline6('polyline6');
-
-  const MapboxRouteGeometry(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  polyline6('polyline6'),
 }
 
 /// Where a search-along-route polyline is delivered.
@@ -203,7 +203,10 @@ final class MapboxRoute {
 }
 
 /// Navigation profile used for distance and ETA calculations.
-enum MapboxNavigationProfile {
+enum MapboxNavigationProfile(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Automobile routing.
   driving('driving'),
 
@@ -211,16 +214,14 @@ enum MapboxNavigationProfile {
   walking('walking'),
 
   /// Bicycle routing.
-  cycling('cycling');
-
-  const MapboxNavigationProfile(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  cycling('cycling'),
 }
 
 /// Additional Search Box metadata sets available during retrieval.
-enum MapboxAttributeSet {
+enum MapboxAttributeSet(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Photo metadata.
   photos('photos'),
 
@@ -228,19 +229,17 @@ enum MapboxAttributeSet {
   visit('visit'),
 
   /// Venue metadata such as opening hours.
-  venue('venue');
-
-  const MapboxAttributeSet(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  venue('venue'),
 }
 
 /// Known Search Box feature-type filters.
 ///
 /// Response models retain the raw string because Mapbox may introduce values
 /// without a version change.
-enum SearchBoxFeatureType {
+enum SearchBoxFeatureType(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Country.
   country('country'),
 
@@ -287,18 +286,16 @@ enum SearchBoxFeatureType {
   poi('poi'),
 
   /// POI category or brand suggestion.
-  category('category');
-
-  const SearchBoxFeatureType(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  category('category'),
 }
 
 /// Known Geocoding v6 feature-type filters.
 ///
 /// Response models retain the raw string so new upstream values remain usable.
-enum GeocodingFeatureType {
+enum GeocodingFeatureType(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Country.
   country('country'),
 
@@ -330,16 +327,14 @@ enum GeocodingFeatureType {
   address('address'),
 
   /// Apartment, unit, suite, or other secondary address.
-  secondaryAddress('secondary_address');
-
-  const GeocodingFeatureType(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  secondaryAddress('secondary_address'),
 }
 
 /// Geographic worldview applied by the Geocoding v6 API.
-enum MapboxWorldview {
+enum MapboxWorldview(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Argentina worldview.
   argentina('ar'),
 
@@ -365,16 +360,14 @@ enum MapboxWorldview {
   turkiye('tr'),
 
   /// United States worldview and API default.
-  unitedStates('us');
-
-  const MapboxWorldview(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  unitedStates('us'),
 }
 
 /// Search Box POI price-level filter.
-enum MapboxPriceLevel {
+enum MapboxPriceLevel(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Least expensive price tier.
   one(r'$'),
 
@@ -385,40 +378,31 @@ enum MapboxPriceLevel {
   three(r'$$$'),
 
   /// Most expensive price tier.
-  four(r'$$$$');
-
-  const MapboxPriceLevel(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  four(r'$$$$'),
 }
 
 /// Optional Search Box response field that can be excluded.
-enum MapboxExcludedField {
+enum MapboxExcludedField(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Photo metadata.
   photos('photos'),
 
   /// Review metadata.
-  reviews('reviews');
-
-  const MapboxExcludedField(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  reviews('reviews'),
 }
 
 /// Result-ranking strategy for Search Box forward requests.
-enum MapboxRankStrategy {
+enum MapboxRankStrategy(
+  /// Wire value expected by Mapbox.
+  final String value,
+) {
   /// Prioritizes spatial distance.
   distance('distance'),
 
   /// Prioritizes textual and contextual relevance.
-  relevance('relevance');
-
-  const MapboxRankStrategy(this.value);
-
-  /// Wire value expected by Mapbox.
-  final String value;
+  relevance('relevance'),
 }
 
 /// Immutable base type for response objects that retain their complete JSON.

@@ -415,9 +415,8 @@ void main() {
     test('validates and trims query text', () {
       expect(GeocodingForwardRequest(query: '  Berlin  ').query, 'Berlin');
       expect(
-        GeocodingForwardRequest(
-          query: List<String>.filled(20, 'x').join(' '),
-        ).query,
+        GeocodingForwardRequest(query: List<String>.filled(20, 'x').join(' '))
+            .query,
         List<String>.filled(20, 'x').join(' '),
       );
       expect(GeocodingForwardRequest(query: '東京 123').query, '東京 123');

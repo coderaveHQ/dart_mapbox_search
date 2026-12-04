@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dart_mapbox_search/dart_mapbox_search.dart';
@@ -17,7 +18,7 @@ void main() {
         ),
       );
 
-      expect(dartMapboxSearchVersion, '2.0.0');
+      expect(dartMapboxSearchVersion, '3.0.0');
       expect(client.searchBox, isA<SearchBoxResource>());
       expect(client.geocoding, isA<GeocodingResource>());
       expect(client.places, isA<PlacesResource>());
@@ -218,6 +219,69 @@ void main() {
       expect(() => session.retrieve('selected'), throwsStateError);
     });
 
+    test('a late suggestion cannot enable retrieval after reset', () async {
+      final pending = Completer<http.Response>();
+      final requests = <http.Request>[];
+      final client = MapboxSearch(
+        accessToken: 'token',
+        sessionTokenGenerator: () => 'next',
+        client: MockClient((request) {
+          requests.add(request);
+          return pending.future;
+        }),
+      );
+      final session = client.searchBox.startSession(token: '  first  ');
+      expect(session.token, 'first');
+      final suggestion = session.suggest('old query');
+      session.reset();
+      pending.complete(http.Response(_suggestionResponse, 200));
+      await suggestion;
+
+      await expectLater(session.retrieve('old selection'), throwsStateError);
+      expect(requests.single.url.queryParameters['session_token'], 'first');
+      expect(session.token, 'next');
+    });
+
+    test('a pending retrieval only closes its originating session', () async {
+      final pending = Completer<http.Response>();
+      final tokens = <String>['second', 'third'];
+      final requests = <http.Request>[];
+      final client = MapboxSearch(
+        accessToken: 'token',
+        sessionTokenGenerator: () => tokens.removeAt(0),
+        client: MockClient((request) async {
+          requests.add(request);
+          if (request.url.path.endsWith('/suggest')) {
+            return http.Response(_suggestionResponse, 200);
+          }
+          if (request.url.queryParameters['session_token'] == 'first') {
+            return pending.future;
+          }
+          return http.Response(_searchFeatureCollection, 200);
+        }),
+      );
+      final session = client.searchBox.startSession(token: 'first');
+      await session.suggest('first query');
+      final retrieval = session.retrieve('first selection');
+      await expectLater(
+        session.retrieve('duplicate selection'),
+        throwsStateError,
+      );
+      await expectLater(session.suggest('another query'), throwsStateError);
+
+      session.reset();
+      await session.suggest('second query');
+      pending.complete(http.Response(_searchFeatureCollection, 200));
+      await retrieval;
+      expect(session.token, 'second');
+      await session.retrieve('second selection');
+      expect(session.token, 'third');
+      expect(
+        requests.map((request) => request.url.queryParameters['session_token']),
+        ['first', 'first', 'second', 'second'],
+      );
+    });
+
     test('keeps a session reusable after failed requests', () async {
       var call = 0;
       final MapboxSearch client = MapboxSearch(
@@ -254,6 +318,33 @@ void main() {
       await session.retrieve('selected');
       expect(session.token, 'replacement');
     });
+
+    test(
+      'a failed token generator cannot reopen a completed session',
+      () async {
+        final tokens = <String>[' ', 'replacement'];
+        final client = MapboxSearch(
+          accessToken: 'token',
+          sessionTokenGenerator: () => tokens.removeAt(0),
+          client: MockClient(
+            (request) async => http.Response(
+              request.url.path.endsWith('/suggest')
+                  ? _suggestionResponse
+                  : _searchFeatureCollection,
+              200,
+            ),
+          ),
+        );
+        final session = client.searchBox.startSession(token: 'first');
+        await session.suggest('coffee');
+        await expectLater(session.retrieve('selected'), throwsArgumentError);
+        await expectLater(session.retrieve('selected'), throwsStateError);
+
+        session.reset();
+        await session.suggest('tea');
+        expect(session.token, 'replacement');
+      },
+    );
 
     test('supports explicit resets and validates generated tokens', () {
       final List<String> generated = <String>['next', ' '];

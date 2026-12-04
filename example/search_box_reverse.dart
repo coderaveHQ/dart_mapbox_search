@@ -12,10 +12,7 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> reverseSearch(
       languages: <String>['fr', 'en'],
       limit: 5,
       countries: <String>['FR'],
-      types: <SearchBoxFeatureType>[
-        SearchBoxFeatureType.address,
-        SearchBoxFeatureType.poi,
-      ],
+      types: [.address, .poi],
       showClosedPois: false,
     ),
   );

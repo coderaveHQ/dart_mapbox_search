@@ -6,7 +6,7 @@ import 'resources/places.dart';
 import 'resources/search_box.dart';
 
 /// Current package version.
-const String dartMapboxSearchVersion = '2.0.0';
+const String dartMapboxSearchVersion = '3.0.0';
 
 /// Authenticated entry point for the Mapbox Search APIs.
 ///

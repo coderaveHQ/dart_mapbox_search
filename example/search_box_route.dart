@@ -14,7 +14,7 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> searchAlongShortRoute(
     options: SearchBoxForwardOptions(
       route: MapboxRoute(
         polyline: _encodedPolyline5,
-        geometry: MapboxRouteGeometry.polyline,
+        geometry: .polyline,
         timeDeviation: 15,
       ),
       limit: 5,
@@ -32,9 +32,9 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> searchAlongLongRoute(
     options: SearchBoxForwardOptions(
       route: MapboxRoute(
         polyline: longEncodedRoute,
-        geometry: MapboxRouteGeometry.polyline6,
+        geometry: .polyline6,
         timeDeviation: 20,
-        delivery: MapboxRouteDelivery.body,
+        delivery: .body,
       ),
       limit: 10,
     ),
@@ -51,8 +51,8 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> browseAlongLongRoute(
     options: SearchBoxCategoryOptions(
       route: MapboxRoute(
         polyline: longEncodedRoute,
-        geometry: MapboxRouteGeometry.polyline6,
-        delivery: MapboxRouteDelivery.body,
+        geometry: .polyline6,
+        delivery: .body,
       ),
       limit: 10,
     ),

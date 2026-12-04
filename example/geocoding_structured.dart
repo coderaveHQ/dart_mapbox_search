@@ -27,8 +27,8 @@ Future<MapboxResponse<GeocodingFeatureCollection>> structuredGeocode(
       proximity: MapboxCoordinateProximity(
         MapboxPoint(longitude: -77.0365, latitude: 38.8977),
       ),
-      types: <GeocodingFeatureType>[GeocodingFeatureType.address],
-      worldview: MapboxWorldview.unitedStates,
+      types: [.address],
+      worldview: .unitedStates,
       entrances: true,
     ),
   );
@@ -69,7 +69,7 @@ Future<MapboxResponse<GeocodingFeatureCollection>> structuredJapaneseBlock(
       autocomplete: false,
       languages: <String>['ja'],
       limit: 1,
-      worldview: MapboxWorldview.japan,
+      worldview: .japan,
     ),
   );
 }

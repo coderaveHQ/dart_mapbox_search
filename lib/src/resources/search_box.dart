@@ -30,9 +30,9 @@ final class SearchBoxResource {
   /// When [token] is omitted, a UUIDv4 is generated. Each concurrently active
   /// user search should own a separate session.
   SearchBoxSession startSession({String? token}) {
-    final String sessionToken =
-        token ?? _validatedGeneratedToken(_sessionTokenGenerator());
-    MapboxRequestValidation.nonEmpty(sessionToken, 'token');
+    final String sessionToken = token == null
+        ? _validatedGeneratedToken(_sessionTokenGenerator())
+        : MapboxRequestValidation.nonEmpty(token, 'token');
     return SearchBoxSession._(this, sessionToken);
   }
 
@@ -190,50 +190,84 @@ final class SearchBoxResource {
 /// One interactive Search Box suggest/retrieve billing session.
 final class SearchBoxSession {
   /// Creates a session bound to one Search Box resource.
-  SearchBoxSession._(this._resource, this._token);
+  SearchBoxSession._(this._resource, String token)
+    : _state = _SessionState(token);
 
   /// Resource used to issue session requests.
   final SearchBoxResource _resource;
 
-  /// Current token shared by suggest and retrieve calls.
-  String _token;
-
-  /// Whether at least one suggestion call has used [_token].
-  bool _hasSuggested = false;
+  /// Replaced on reset so pending calls only update their originating session.
+  _SessionState _state;
 
   /// Token shared by all requests in the current session.
-  String get token => _token;
+  String get token => _state.token;
 
   /// Returns coordinate-free suggestions using this session's token.
+  ///
+  /// While a retrieval is pending, call [reset] to start a new search.
   Future<MapboxResponse<SearchBoxSuggestionResponse>> suggest(
     String query, {
     SearchBoxSuggestOptions? options,
   }) async {
+    final _SessionState state = _state;
+    state.checkAvailable();
     final MapboxResponse<SearchBoxSuggestionResponse> response = await _resource
-        .suggest(query, sessionToken: _token, options: options);
-    _hasSuggested = true;
+        .suggest(query, sessionToken: state.token, options: options);
+    state.hasSuggested = true;
     return response;
   }
 
   /// Retrieves one suggestion, then rotates to a fresh session token.
+  ///
+  /// Only one retrieval can be in flight per session token. A failed request
+  /// can be retried. Calling [reset] starts a new session immediately.
   Future<MapboxResponse<SearchBoxFeatureCollection>> retrieve(
     String mapboxId, {
     SearchBoxRetrieveOptions? options,
   }) async {
-    if (!_hasSuggested) {
+    final _SessionState state = _state;
+    state.checkAvailable();
+    if (!state.hasSuggested) {
       throw StateError('Call suggest before retrieve in a Search Box session.');
     }
-    final MapboxResponse<SearchBoxFeatureCollection> response = await _resource
-        .retrieve(mapboxId, sessionToken: _token, options: options);
-    reset();
+    state.isClosing = true;
+    final MapboxResponse<SearchBoxFeatureCollection> response;
+    try {
+      response = await _resource.retrieve(
+        mapboxId,
+        sessionToken: state.token,
+        options: options,
+      );
+    } catch (_) {
+      state.isClosing = false;
+      rethrow;
+    }
+    if (identical(state, _state)) {
+      reset();
+    }
     return response;
   }
 
   /// Ends the current local session and generates a distinct token.
+  ///
+  /// In-flight requests complete with their original token.
   void reset() {
-    _token = _resource._validatedGeneratedToken(
-      _resource._sessionTokenGenerator(),
+    _state = _SessionState(
+      _resource._validatedGeneratedToken(_resource._sessionTokenGenerator()),
     );
-    _hasSuggested = false;
+  }
+}
+
+/// State shared by requests belonging to one billing session.
+final class _SessionState(final String token) {
+  bool hasSuggested = false;
+  bool isClosing = false;
+
+  void checkAvailable() {
+    if (isClosing) {
+      throw StateError(
+        'A retrieval has started. Reset to begin a new session.',
+      );
+    }
   }
 }

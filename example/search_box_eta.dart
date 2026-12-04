@@ -12,7 +12,7 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> forwardWithEta(
     'pizza',
     options: SearchBoxForwardOptions(
       calculateEta: true,
-      navigationProfile: MapboxNavigationProfile.walking,
+      navigationProfile: .walking,
       origin: _origin,
       limit: 5,
     ),
@@ -27,7 +27,7 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> categoryWithEta(
     'restaurant',
     options: SearchBoxCategoryOptions(
       calculateEta: true,
-      navigationProfile: MapboxNavigationProfile.walking,
+      navigationProfile: .walking,
       origin: _origin,
       limit: 5,
     ),
@@ -44,7 +44,7 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> interactiveWithEta(
         'museum',
         options: SearchBoxSuggestOptions(
           calculateEta: true,
-          navigationProfile: MapboxNavigationProfile.walking,
+          navigationProfile: .walking,
           origin: _origin,
           limit: 5,
         ),
@@ -56,7 +56,7 @@ Future<MapboxResponse<SearchBoxFeatureCollection>> interactiveWithEta(
     suggestions.data.suggestions.first.mapboxId,
     options: SearchBoxRetrieveOptions(
       calculateEta: true,
-      navigationProfile: MapboxNavigationProfile.walking,
+      navigationProfile: .walking,
       origin: _origin,
     ),
   );

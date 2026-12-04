@@ -13,8 +13,8 @@ Future<MapboxResponse<GeocodingFeatureCollection>> reverseGeocode(
       countries: <String>['JP'],
       languages: <String>['ja', 'en'],
       limit: 5,
-      types: <GeocodingFeatureType>[GeocodingFeatureType.address],
-      worldview: MapboxWorldview.japan,
+      types: [.address],
+      worldview: .japan,
     ),
   );
 }

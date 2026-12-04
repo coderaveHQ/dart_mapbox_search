@@ -1,3 +1,14 @@
+# Migrating from 2.x to 3.0
+
+Upgrade the SDK used locally and in CI to Dart 3.14.2 or a later Dart 3.x
+release. For Flutter apps, check the bundled Dart version with `flutter --version`.
+Then set `dart_mapbox_search: ^3.0.0` and run `dart pub get` or `flutter pub get`.
+
+For interactive search, await `session.retrieve()` before issuing another
+request on the same session. A second request during retrieval raises
+`StateError`. To start a new search immediately, call `session.reset()`
+or create another session. Discard suggestions from the abandoned search.
+
 # Migrating from 1.x to 2.0
 
 Version 2 is a ground-up redesign with no source-compatibility layer. The new
@@ -137,7 +148,8 @@ final MapboxResponse<GeocodingFeatureCollection> response =
 
 `permanent: true` requests permanent-result licensing from Mapbox and requires
 an eligible account. It is not a local cache flag. Temporary is the default.
-Search Box and Places Details data remain temporary-use only.
+Search Box results are for temporary use. Storing Places Details results requires
+a separate agreement with Mapbox.
 
 ## Batch geocoding
 

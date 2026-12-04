@@ -11,10 +11,7 @@ Future<void> runInteractiveSearch(MapboxSearch mapbox) async {
         options: SearchBoxSuggestOptions(
           languages: <String>['en', 'de'],
           countries: <String>['DE'],
-          types: <SearchBoxFeatureType>[
-            SearchBoxFeatureType.poi,
-            SearchBoxFeatureType.address,
-          ],
+          types: [.poi, .address],
           proximity: MapboxCoordinateProximity(
             MapboxPoint(longitude: 13.405, latitude: 52.52),
           ),
@@ -34,11 +31,7 @@ Future<void> runInteractiveSearch(MapboxSearch mapbox) async {
         selection.mapboxId,
         options: SearchBoxRetrieveOptions(
           languages: <String>['en', 'de'],
-          attributeSets: <MapboxAttributeSet>[
-            MapboxAttributeSet.photos,
-            MapboxAttributeSet.visit,
-            MapboxAttributeSet.venue,
-          ],
+          attributeSets: [.photos, .visit, .venue],
           proximity: MapboxCoordinateProximity(
             MapboxPoint(longitude: 13.405, latitude: 52.52),
           ),

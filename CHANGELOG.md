@@ -1,3 +1,13 @@
+## 3.0.0
+
+- Require Dart 3.14.2 or later in the 3.x series and update development dependencies.
+- Keep in-flight Search Box responses bound to their session. Resetting while
+  a request is pending now isolates the next search, and concurrent calls on
+  a session with an active retrieval raise `StateError`.
+- Document natural-language Search Box forward queries, supported `near`
+  locations, and current Places Details token and storage requirements.
+- See the [migration guide](MIGRATION.md#migrating-from-2x-to-30).
+
 ## 2.0.0
 
 This release is a complete, intentionally breaking redesign. No 1.x

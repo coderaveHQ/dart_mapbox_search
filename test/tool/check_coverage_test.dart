@@ -44,13 +44,10 @@ void main() {
   });
 
   test('coverage checker rejects a missing report', () async {
+    final String missingPath = '${temporaryDirectory.path}/missing.info';
     final ProcessResult result = await Process.run(
       Platform.resolvedExecutable,
-      <String>[
-        'run',
-        'tool/check_coverage.dart',
-        '${temporaryDirectory.path}/missing.info',
-      ],
+      <String>['run', 'tool/check_coverage.dart', missingPath],
     );
 
     expect(result.exitCode, 1);

@@ -23,8 +23,8 @@ Future<MapboxResponse<GeocodingFeatureCollection>> forwardGeocode(
       proximity: MapboxCoordinateProximity(
         MapboxPoint(longitude: -77.0365, latitude: 38.8977),
       ),
-      types: <GeocodingFeatureType>[GeocodingFeatureType.address],
-      worldview: MapboxWorldview.unitedStates,
+      types: [.address],
+      worldview: .unitedStates,
       entrances: true,
     ),
   );
